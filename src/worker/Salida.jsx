@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { supabase, mensajeError } from '../lib/supabase'
 import { obtenerUbicacion } from '../lib/geo'
 import { fechaHora, km } from '../lib/formato'
+import { IcoFlecha, IcoPersonas, IcoUbicacion } from '../components/Iconos.jsx'
+import { Cabecera } from '../components/Movil.jsx'
 
 const MOTIVOS = ['Montaje en obra', 'Visita a cliente', 'Compra de material', 'Transporte de material', 'Gestiones', 'Otro']
 
@@ -77,13 +79,16 @@ export default function Salida({ perfil, onVolver, onHecho }) {
   }
 
   return (
-    <form className="movil" onSubmit={confirmar} style={{ gap: 12 }}>
-      <button type="button" className="volver" onClick={onVolver}>← Volver</button>
-      <h1 style={{ fontSize: 24 }}>Registrar salida</h1>
-      <div className="info" style={{ padding: '8px 12px', fontSize: 13, fontWeight: 600 }}>
-        Conductor: {perfil.nombre} · identificado
-      </div>
+    <form className="movil con-cabecera sin-barra" onSubmit={confirmar}>
+      <Cabecera titulo="Registrar" destacado="salida" onVolver={onVolver}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14, color: '#D3DDF0' }}>
+          <span style={{ width: 8, height: 8, borderRadius: 4, background: '#7FE0A8' }}></span>
+          Conductor: <b style={{ color: '#fff' }}>{perfil.nombre}</b>
+        </div>
+      </Cabecera>
 
+      <div className="seccion-movil">
+      <h2>Vehículo</h2>
       <label className="etiqueta">
         Vehículo
         <select className="campo" value={vehiculoId} onChange={(e) => elegirVehiculo(e.target.value)}>
@@ -100,6 +105,10 @@ export default function Salida({ perfil, onVolver, onHecho }) {
         <div className="dato"><small>Matrícula</small><b>{vehiculo?.matricula ?? '—'}</b></div>
         <div className="dato"><small>Salida</small><b>{fechaHora(new Date().toISOString())}</b></div>
       </div>
+      </div>
+
+      <div className="seccion-movil">
+      <h2>Desplazamiento</h2>
 
       <label className="etiqueta">
         Kilometraje inicial
@@ -119,11 +128,13 @@ export default function Salida({ perfil, onVolver, onHecho }) {
       {motivo === 'Otro' && (
         <input className="campo" aria-label="Describe el motivo" value={motivoOtro} onChange={(e) => setMotivoOtro(e.target.value)} placeholder="Describe el motivo" />
       )}
+      </div>
 
-      <div className="card" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10, borderColor: conAcomp ? 'var(--azul)' : undefined }}>
-        <label style={{ display: 'flex', gap: 12, alignItems: 'center', fontWeight: 600, fontSize: 14 }}>
-          <input type="checkbox" checked={conAcomp} onChange={(e) => setConAcomp(e.target.checked)} style={{ width: 20, height: 20, accentColor: 'var(--azul)' }} />
-          ¿Van más personas contigo?
+      <div className="seccion-movil" style={conAcomp ? { borderColor: 'var(--azul)' } : undefined}>
+        <label style={{ display: 'flex', gap: 12, alignItems: 'center', fontWeight: 600, fontSize: 15 }}>
+          <span className="circulo" style={{ width: 40, height: 40 }}><IcoPersonas size={20} /></span>
+          <span style={{ flex: 1 }}>¿Van más personas contigo?</span>
+          <input type="checkbox" checked={conAcomp} onChange={(e) => setConAcomp(e.target.checked)} style={{ width: 22, height: 22, accentColor: 'var(--marino)' }} />
         </label>
         {conAcomp && (
           <>
@@ -144,16 +155,18 @@ export default function Salida({ perfil, onVolver, onHecho }) {
       </div>
 
       <label className="check">
-        <input type="checkbox" checked={conUbicacion} onChange={(e) => setConUbicacion(e.target.checked)} />
-        <span>
+        <span className="circulo" style={{ width: 40, height: 40 }}><IcoUbicacion size={20} /></span>
+        <span style={{ flex: 1 }}>
           <b style={{ fontSize: 14 }}>Guardar ubicación de salida</b>
           <span className="ayuda" style={{ display: 'block' }}>Solo este punto, no se sigue el recorrido</span>
         </span>
+        <input type="checkbox" checked={conUbicacion} onChange={(e) => setConUbicacion(e.target.checked)} />
       </label>
 
       {error && <div className="error" role="alert">{error}</div>}
-      <button className="btn btn-primario btn-grande" style={{ marginTop: 'auto' }} disabled={enviando || !vehiculo}>
+      <button className="btn btn-primario btn-grande" disabled={enviando || !vehiculo}>
         {enviando ? 'Registrando…' : 'Confirmar salida'}
+        <span className="flecha"><IcoFlecha size={20} /></span>
       </button>
     </form>
   )

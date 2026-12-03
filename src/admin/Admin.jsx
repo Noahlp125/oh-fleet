@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { IcoAviso, IcoCoche, IcoLista, IcoLlave, IcoMulta, IcoPanel } from '../components/Iconos.jsx'
 import Panel from './Panel.jsx'
 import Vehiculos from './Vehiculos.jsx'
 import Trabajadores from './Trabajadores.jsx'
@@ -8,12 +9,12 @@ import Multas from './Multas.jsx'
 import Incidencias from './Incidencias.jsx'
 
 const SECCIONES = [
-  ['panel', 'Panel'],
-  ['vehiculos', 'Vehículos'],
-  ['trabajadores', 'Trabajadores'],
-  ['desplazamientos', 'Desplazamientos'],
-  ['multas', 'Multas'],
-  ['incidencias', 'Incidencias'],
+  ['panel', 'Panel', IcoPanel],
+  ['vehiculos', 'Vehículos', IcoCoche],
+  ['trabajadores', 'Trabajadores', IcoLlave],
+  ['desplazamientos', 'Desplazamientos', IcoLista],
+  ['multas', 'Multas', IcoMulta],
+  ['incidencias', 'Incidencias', IcoAviso],
 ]
 
 export default function Admin({ perfil }) {
@@ -29,15 +30,17 @@ export default function Admin({ perfil }) {
   return (
     <div className="admin">
       <nav className="admin-menu" aria-label="Menú principal">
-        <p className="marca">OH FLEET</p>
-        {SECCIONES.map(([id, nombre]) => (
+        <p className="marca"><i>OH</i> FLEET</p>
+        {SECCIONES.map(([id, nombre, Ico]) => (
           <button key={id} className={seccion === id ? 'activo' : ''} aria-current={seccion === id ? 'page' : undefined}
-            onClick={() => irA(id)}>{nombre}</button>
+            onClick={() => irA(id)}>
+            <Ico size={20} /> {nombre}
+          </button>
         ))}
         <div className="pie">
-          {perfil.nombre}<br />
+          <b>{perfil.nombre}</b><br />
           <a href="/" style={{ color: '#fff' }}>Abrir app móvil</a> · <button onClick={() => supabase.auth.signOut()}>Salir</button>
-          <p style={{ margin: '14px 0 0', fontSize: 12, opacity: .85 }}>Integración con Odoo y GPS continuo: fase 2</p>
+          <p style={{ margin: '10px 0 0', fontSize: 12, opacity: .8 }}>Odoo y GPS continuo: fase 2</p>
         </div>
       </nav>
       <main className="admin-main">

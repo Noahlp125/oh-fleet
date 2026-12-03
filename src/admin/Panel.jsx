@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase, mensajeError } from '../lib/supabase'
 import { fechaHora, hora, km, localAIso } from '../lib/formato'
+import { IcoAviso, IcoCoche, IcoKm } from '../components/Iconos.jsx'
 
 export default function Panel({ irA }) {
   const [flota, setFlota] = useState([])
@@ -48,10 +49,10 @@ export default function Panel({ irA }) {
       </div>
 
       <div className="kpis">
-        <div className="card kpi"><p>Vehículos en uso</p><b>{enUso}</b></div>
-        <div className="card kpi"><p>Disponibles</p><b>{flota.length - enUso}</b></div>
-        <div className="card kpi"><p>Km este mes</p><b>{kmMes == null ? '—' : km(kmMes)}</b></div>
-        <div className="card kpi destacado"><p>Alertas abiertas</p><b>{alertas.length}</b></div>
+        <div className="card kpi destacado"><span className="circulo"><IcoCoche /></span><div><p>Vehículos en uso</p><b>{enUso}</b></div></div>
+        <div className="card kpi"><span className="circulo"><IcoCoche /></span><div><p>Disponibles</p><b>{flota.length - enUso}</b></div></div>
+        <div className="card kpi"><span className="circulo"><IcoKm /></span><div><p>Km este mes</p><b>{kmMes == null ? '—' : km(kmMes)}</b></div></div>
+        <div className="card kpi celeste"><span className="circulo"><IcoAviso /></span><div><p>Alertas abiertas</p><b>{alertas.length}</b></div></div>
       </div>
 
       <div className="columnas">
@@ -80,7 +81,7 @@ export default function Panel({ irA }) {
           <h2 style={{ fontSize: 21 }}>Alertas</h2>
           {alertas.length === 0 && <p className="vacio">Todo en orden.</p>}
           {alertas.slice(0, 8).map((a) => (
-            <div className="alerta" key={a.tipo + a.referencia}>{a.descripcion}</div>
+            <div className="alerta" key={a.tipo + a.referencia}><IcoAviso size={18} style={{ flex: 'none', marginTop: 1 }} />{a.descripcion}</div>
           ))}
           {alertas.length > 8 && <p className="vacio">Y {alertas.length - 8} más.</p>}
         </section>

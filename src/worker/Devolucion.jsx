@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { supabase, mensajeError } from '../lib/supabase'
 import { obtenerUbicacion } from '../lib/geo'
 import { duracion, hora, km } from '../lib/formato'
+import { IcoFlecha, IcoUbicacion } from '../components/Iconos.jsx'
+import { Cabecera } from '../components/Movil.jsx'
 
 export default function Devolucion({ desplazamiento: d, onVolver, onHecho }) {
   const [kmFinal, setKmFinal] = useState('')
@@ -37,19 +39,18 @@ export default function Devolucion({ desplazamiento: d, onVolver, onHecho }) {
   }
 
   return (
-    <form className="movil" onSubmit={confirmar} style={{ gap: 12 }}>
-      <button type="button" className="volver" onClick={onVolver}>← Volver</button>
-      <h1 style={{ fontSize: 24 }}>Registrar devolución</h1>
+    <form className="movil con-cabecera sin-barra" onSubmit={confirmar}>
+      <Cabecera titulo="Registrar" destacado="devolución" onVolver={onVolver}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <span style={{ fontSize: 13, color: '#B9C8E4' }}>{d.vehiculo.nombre} · {d.vehiculo.matricula}</span>
+          <span style={{ fontFamily: 'Space Grotesk', fontSize: 34, fontWeight: 700 }}>{duracion(d.salida_at)}</span>
+          <span style={{ fontSize: 13, color: '#D3DDF0' }}>Salida {hora(d.salida_at)} · {km(d.km_inicial)} km · {d.destino}</span>
+          {acomp && <span style={{ fontSize: 13, color: '#D3DDF0' }}>Con {acomp}</span>}
+        </div>
+      </Cabecera>
 
-      <div className="en-uso">
-        <p style={{ display: 'flex', justifyContent: 'space-between' }}>
-          <span>{d.vehiculo.nombre} · {d.vehiculo.matricula}</span><span>En uso</span>
-        </p>
-        <span className="grande">{duracion(d.salida_at)}</span>
-        <p>Salida {hora(d.salida_at)} · {km(d.km_inicial)} km · {d.destino}</p>
-        {acomp && <p>Con {acomp}</p>}
-      </div>
-
+      <div className="seccion-movil">
+      <h2>Kilometraje</h2>
       <label className="etiqueta">
         Kilometraje final
         <input className="campo" inputMode="numeric" value={kmFinal} onChange={(e) => setKmFinal(e.target.value)} placeholder={`Mayor que ${km(d.km_inicial)}`} />
@@ -58,12 +59,16 @@ export default function Devolucion({ desplazamiento: d, onVolver, onHecho }) {
         <span>Kilómetros recorridos (automático)</span>
         <b style={{ fontFamily: 'Space Grotesk', fontSize: 20 }}>{recorridos != null && recorridos >= 0 ? `${km(recorridos)} km` : '—'}</b>
       </div>
+      </div>
 
       <label className="check">
+        <span className="circulo" style={{ width: 40, height: 40 }}><IcoUbicacion size={20} /></span>
+        <b style={{ fontSize: 14, flex: 1 }}>Guardar ubicación de devolución</b>
         <input type="checkbox" checked={conUbicacion} onChange={(e) => setConUbicacion(e.target.checked)} />
-        <b style={{ fontSize: 14 }}>Guardar ubicación de devolución</b>
       </label>
 
+      <div className="seccion-movil">
+      <h2>Estado del vehículo</h2>
       <label className="etiqueta">
         Incidencias o daños
         <textarea className="campo" rows={3} value={incidencias} onChange={(e) => setIncidencias(e.target.value)} placeholder="Golpes, avisos en el cuadro, multas… (opcional)" />
@@ -72,10 +77,12 @@ export default function Devolucion({ desplazamiento: d, onVolver, onHecho }) {
         Observaciones
         <input className="campo" value={observaciones} onChange={(e) => setObservaciones(e.target.value)} placeholder="Opcional" />
       </label>
+      </div>
 
       {error && <div className="error" role="alert">{error}</div>}
-      <button className="btn btn-primario btn-grande" style={{ marginTop: 'auto' }} disabled={enviando}>
+      <button className="btn btn-primario btn-grande" disabled={enviando}>
         {enviando ? 'Registrando…' : 'Confirmar devolución'}
+        <span className="flecha"><IcoFlecha size={20} /></span>
       </button>
     </form>
   )
