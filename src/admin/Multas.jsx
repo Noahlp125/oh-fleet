@@ -19,7 +19,7 @@ export default function Multas({ previa }) {
   async function cargar() {
     const { data } = await supabase
       .from('multas')
-      .select('*, vehiculo:vehiculos(nombre, matricula), conductor:profiles(nombre)')
+      .select('*, vehiculo:vehiculos(nombre, matricula), conductor:profiles(nombre), persona:personal(nombre)')
       .order('fecha_hora', { ascending: false })
     setFilas(data || [])
   }
@@ -51,10 +51,11 @@ export default function Multas({ previa }) {
       estado: form.estado,
       observaciones: form.observaciones.trim() || null,
       documento_path,
-    }).select('*, conductor:profiles(nombre)').single()
+    }).select('*, conductor:profiles(nombre), persona:personal(nombre)').single()
     setGuardando(false)
     if (error) return setError(mensajeError(error))
-    setAviso(data.conductor ? `Multa registrada y asignada a ${data.conductor.nombre}.` : 'Multa registrada. No hay ningún desplazamiento a esa hora: queda pendiente de identificar.')
+    const quien = data.persona?.nombre ?? data.conductor?.nombre
+    setAviso(quien ? `Multa registrada y asignada a ${quien}.` : 'Multa registrada. Ese vehículo no estaba apuntado en ningún equipo a esa hora: queda pendiente de identificar.')
     setForm({ ...VACIO, vehiculo_id: form.vehiculo_id })
     setArchivo(null)
     e.target.reset()
@@ -76,7 +77,7 @@ export default function Multas({ previa }) {
     'Fecha y hora': fechaHora(m.fecha_hora),
     Vehículo: m.vehiculo?.nombre,
     Matrícula: m.vehiculo?.matricula,
-    Conductor: m.conductor?.nombre ?? 'Sin identificar',
+    Conductor: m.persona?.nombre ?? m.conductor?.nombre ?? 'Sin identificar',
     Importe: m.importe,
     Estado: ETIQUETA[m.estado],
     Observaciones: m.observaciones,
@@ -96,7 +97,7 @@ export default function Multas({ previa }) {
 
       <form className="card seccion resaltada" onSubmit={guardar}>
         <h2 style={{ fontSize: 21 }}>Registrar multa</h2>
-        <p>Al guardarla se busca sola quién llevaba el vehículo a esa hora.</p>
+        <p>Al guardarla se busca sola, en el registro diario, quién llevaba el vehículo a esa hora.</p>
         <div className="fila">
           <label className="etiqueta">Vehículo
             <select className="campo" value={form.vehiculo_id} onChange={(e) => setForm({ ...form, vehiculo_id: e.target.value })}>
@@ -129,7 +130,7 @@ export default function Multas({ previa }) {
                 <tr key={m.id}>
                   <td>{fechaHora(m.fecha_hora)}</td>
                   <td>{m.vehiculo?.nombre}</td>
-                  <td style={{ color: m.conductor ? undefined : 'var(--gris)' }}>{m.conductor?.nombre ?? 'Sin identificar'}</td>
+                  <td style={{ color: (m.persona || m.conductor) ? undefined : 'var(--gris)' }}>{m.persona?.nombre ?? m.conductor?.nombre ?? 'Sin identificar'}</td>
                   <td>{euros(m.importe)}</td>
                   <td>
                     <select className="campo" style={{ height: 36, width: 140 }} aria-label="Estado de la multa" value={m.estado} onChange={(e) => cambiarEstado(m, e.target.value)}>

@@ -188,3 +188,7 @@ td.envolver { white-space: normal; min-width: 180px; }
   .admin-menu .pie { margin-top: 8px; width: 100%; }
   .admin-main { padding: 20px 12px; }
 }
+
+/* ---------- Pantalla de entrada ---------- */
+.login { min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; background: var(--fondo); }
+.login-caja { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 16px; }

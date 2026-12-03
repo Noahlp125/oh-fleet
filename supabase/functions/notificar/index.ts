@@ -1,5 +1,5 @@
 // OH FLEET · Avisos por correo a administración
-// Se llama desde dos Database Webhooks de Supabase (INSERT en "multas" e "incidencias").
+// Se llama desde Database Webhooks de Supabase: INSERT en "multas" e INSERT/UPDATE en "registros".
 // Envía el correo con Resend (https://resend.com, plan gratuito).
 //
 // Secretos necesarios (Supabase › Edge Functions › Secrets):
@@ -37,14 +37,21 @@ Deno.serve(async (req) => {
     return new Response('No autorizado', { status: 401 })
   }
 
-  const { type, table, record } = await req.json()
-  if (type !== 'INSERT' || !record) return new Response('ignorado')
+  const { type, table, record, old_record } = await req.json()
+  if (!record) return new Response('ignorado')
+  // Multas: solo altas. Registros diarios: altas o cambios en los que aparece una incidencia nueva.
+  if (table === 'multas' && type !== 'INSERT') return new Response('ignorado')
+  if (table === 'registros' && (!record.incidencias || (type === 'UPDATE' && old_record?.incidencias === record.incidencias))) {
+    return new Response('sin incidencia nueva')
+  }
 
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
     auth: { persistSession: false },
   })
-  const { data: vehiculo } = await db.from('vehiculos').select('nombre, matricula').eq('id', record.vehiculo_id).single()
-  const coche = vehiculo ? `${vehiculo.nombre} · ${vehiculo.matricula}` : '—'
+  const { data: vehiculo } = record.vehiculo_id
+    ? await db.from('vehiculos').select('nombre, matricula').eq('id', record.vehiculo_id).single()
+    : { data: null }
+  const coche = vehiculo ? `${vehiculo.nombre} · ${vehiculo.matricula}` : 'Sin vehículo'
   const appUrl = Deno.env.get('APP_URL') ?? ''
 
   let asunto = ''
@@ -59,6 +66,15 @@ Deno.serve(async (req) => {
       ['Fecha y hora', fecha(record.fecha_hora)],
       ['Importe', record.importe != null ? `${record.importe} €` : '—'],
       ['Motivo', 'No hay ningún desplazamiento registrado a esa hora'],
+    ], appUrl)
+  } else if (table === 'registros') {
+    const { data: enc } = await db.from('personal').select('nombre').eq('id', record.encargado_id).single()
+    asunto = `Incidencia · ${coche}`
+    html = plantilla('Incidencia en el registro diario', [
+      ['Día', new Date(record.fecha + 'T12:00').toLocaleDateString('es-ES')],
+      ['Equipo de', enc?.nombre ?? '—'],
+      ['Vehículo', coche],
+      ['Incidencia', record.incidencias],
     ], appUrl)
   } else if (table === 'incidencias') {
     let quien = 'Administración'

@@ -19,6 +19,19 @@ Es una PWA hecha con React y Vite, con Supabase para el inicio de sesión, la ba
 ### 1b. Mejoras (fotos, mapa, caducidades, repostajes, auditoría)
 Ejecuta también `supabase/migrations/002_mejoras.sql` en el SQL Editor, **después** del 001.
 
+### 1c. Registro diario (versión actual, sin app para trabajadores)
+Ejecuta también `supabase/migrations/003_registro_diario.sql`, **después** del 002.
+
+Desde ese momento OH FLEET es un **panel solo para administración**:
+- **Registro del día:** llamas a cada encargado al final de la jornada y apuntas quién fue, en qué vehículo, quién conducía, a qué horas, dónde estuvieron y qué hicieron.
+- **Consulta por día:** mapa con la ruta aproximada de cada equipo y vehículo, y el buscador de "¿Quién llevaba el vehículo?".
+- **Historial:** filtros por fechas, encargado, persona, vehículo u obra, con exportación a Excel.
+- **Personal y obras:** las listas de encargados, trabajadores y obras habituales (con su ubicación).
+- **Administradores:** las personas que pueden entrar, con su correo y su PIN (elegido o generado).
+- **Multas:** cada multa se asigna sola al conductor que figura en el registro de ese día y hora.
+
+Los sitios se sitúan con la búsqueda de direcciones de OpenStreetMap (Nominatim) o haciendo clic en el mapa.
+
 ### 2. Tu usuario administrador
 1. Ve a **Authentication › Users › Add user**, pon tu correo y una contraseña, y marca *Auto confirm*.
 2. En el SQL Editor, ejecuta esto con el UUID del usuario que acabas de crear:
@@ -53,7 +66,7 @@ La *service role key* **nunca** va en el frontend.
      APP_URL=https://tu-app.vercel.app
    ```
 4. En **Database › Webhooks › Create a new hook**, crea dos webhooks:
-   - **Tabla:** `multas` en uno e `incidencias` en el otro. **Evento:** Insert.
+   - **Tabla:** `multas` (evento **Insert**) en uno, y `registros` (eventos **Insert** y **Update**) en el otro. Con el registro diario, las incidencias se avisan desde `registros`.
    - **Tipo:** HTTP Request, **POST**, a la URL `https://TU_PROJECT_REF.supabase.co/functions/v1/notificar`.
    - **Cabecera HTTP:** `x-webhook-secret` = el mismo `WEBHOOK_SECRET`.
 

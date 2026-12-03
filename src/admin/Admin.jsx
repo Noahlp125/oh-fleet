@@ -1,36 +1,37 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { IcoAviso, IcoCoche, IcoHistorialCambios, IcoLista, IcoLlave, IcoMapa, IcoMulta, IcoPanel, IcoSurtidor } from '../components/Iconos.jsx'
-import Mapa from './Mapa.jsx'
-import Repostajes from './Repostajes.jsx'
-import Auditoria from './Auditoria.jsx'
-import Panel from './Panel.jsx'
+import { IcoCalendario, IcoCoche, IcoHistorialCambios, IcoLista, IcoLlave, IcoMapa, IcoMulta, IcoPersonas } from '../components/Iconos.jsx'
+import RegistroDia from './RegistroDia.jsx'
+import Consulta from './Consulta.jsx'
+import Historial from './Historial.jsx'
 import Vehiculos from './Vehiculos.jsx'
-import Trabajadores from './Trabajadores.jsx'
-import Desplazamientos from './Desplazamientos.jsx'
+import PersonalObras from './PersonalObras.jsx'
 import Multas from './Multas.jsx'
-import Incidencias from './Incidencias.jsx'
+import Administradores from './Administradores.jsx'
+import Auditoria from './Auditoria.jsx'
 
 const SECCIONES = [
-  ['panel', 'Panel', IcoPanel],
-  ['mapa', 'Mapa', IcoMapa],
+  ['registro', 'Registro del día', IcoCalendario],
+  ['consulta', 'Consulta por día', IcoMapa],
+  ['historial', 'Historial', IcoLista],
   ['vehiculos', 'Vehículos', IcoCoche],
-  ['trabajadores', 'Trabajadores', IcoLlave],
-  ['desplazamientos', 'Desplazamientos', IcoLista],
+  ['personal', 'Personal y obras', IcoPersonas],
   ['multas', 'Multas', IcoMulta],
-  ['incidencias', 'Incidencias', IcoAviso],
-  ['repostajes', 'Repostajes', IcoSurtidor],
+  ['administradores', 'Administradores', IcoLlave],
   ['auditoria', 'Registro de cambios', IcoHistorialCambios],
 ]
 
 export default function Admin({ perfil }) {
-  const [seccion, setSeccion] = useState('panel')
-  // Permite saltar a Multas con un desplazamiento ya identificado desde el buscador del panel
-  const [multaPrevia, setMultaPrevia] = useState(null)
+  const [seccion, setSeccion] = useState('registro')
+  // Datos que una sección pasa a otra (p. ej. la fecha a consultar o una multa a registrar)
+  const [datos, setDatos] = useState(null)
+  const [clave, setClave] = useState(0)
 
-  function irA(s, datos = null) {
-    setMultaPrevia(datos)
+  function irA(s, d = null) {
+    setDatos(d)
     setSeccion(s)
+    setClave((k) => k + 1)
+    window.scrollTo(0, 0)
   }
 
   return (
@@ -38,26 +39,23 @@ export default function Admin({ perfil }) {
       <nav className="admin-menu" aria-label="Menú principal">
         <p className="marca"><i>OH</i> FLEET</p>
         {SECCIONES.map(([id, nombre, Ico]) => (
-          <button key={id} className={seccion === id ? 'activo' : ''} aria-current={seccion === id ? 'page' : undefined}
-            onClick={() => irA(id)}>
+          <button key={id} className={seccion === id ? 'activo' : ''} aria-current={seccion === id ? 'page' : undefined} onClick={() => irA(id)}>
             <Ico size={20} /> {nombre}
           </button>
         ))}
         <div className="pie">
           <b>{perfil.nombre}</b><br />
-          <a href="/" style={{ color: '#fff' }}>Abrir app móvil</a> · <button onClick={() => supabase.auth.signOut()}>Salir</button>
-          <p style={{ margin: '10px 0 0', fontSize: 12, opacity: .8 }}>Integración con Odoo: fase 2</p>
+          <button onClick={() => supabase.auth.signOut()}>Cerrar sesión</button>
         </div>
       </nav>
-      <main className="admin-main">
-        {seccion === 'panel' && <Panel irA={irA} />}
+      <main className="admin-main" key={clave}>
+        {seccion === 'registro' && <RegistroDia irA={irA} />}
+        {seccion === 'consulta' && <Consulta irA={irA} fechaInicial={typeof datos === 'string' ? datos : null} />}
+        {seccion === 'historial' && <Historial irA={irA} />}
         {seccion === 'vehiculos' && <Vehiculos />}
-        {seccion === 'trabajadores' && <Trabajadores perfil={perfil} />}
-        {seccion === 'desplazamientos' && <Desplazamientos />}
-        {seccion === 'multas' && <Multas previa={multaPrevia} />}
-        {seccion === 'incidencias' && <Incidencias />}
-        {seccion === 'mapa' && <Mapa />}
-        {seccion === 'repostajes' && <Repostajes />}
+        {seccion === 'personal' && <PersonalObras />}
+        {seccion === 'multas' && <Multas previa={datos && typeof datos === 'object' ? datos : null} />}
+        {seccion === 'administradores' && <Administradores perfil={perfil} />}
         {seccion === 'auditoria' && <Auditoria />}
       </main>
     </div>

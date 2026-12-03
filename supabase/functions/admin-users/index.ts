@@ -28,6 +28,14 @@ function usuarioAEmail(usuario: string) {
   return `${digitos}@${DOMINIO_TELEFONO}`
 }
 
+// PIN elegido por administración (mínimo 6 caracteres, lo exige Supabase) o uno aleatorio de 6 cifras
+function pinElegido(valor: unknown) {
+  const v = String(valor ?? '').trim()
+  if (!v) return generarPin()
+  if (v.length < 6) throw new Error('El PIN o la contraseña deben tener al menos 6 caracteres')
+  return v
+}
+
 function generarPin() {
   const a = new Uint32Array(1)
   crypto.getRandomValues(a)
@@ -60,14 +68,14 @@ Deno.serve(async (req) => {
         const usuario = String(body.usuario ?? '').trim()
         if (!nombre || !usuario) return json({ error: 'Faltan el nombre o el usuario' }, 400)
         const email = usuarioAEmail(usuario)
-        const pin = generarPin()
+        const pin = pinElegido(body.pin)
         const { data, error } = await admin.auth.admin.createUser({ email, password: pin, email_confirm: true })
         if (error) return json({ error: error.message }, 400)
         const { error: e2 } = await admin.from('profiles').insert({
           id: data.user.id,
           nombre,
           usuario,
-          rol: body.rol === 'admin' ? 'admin' : 'trabajador',
+          rol: body.rol === 'trabajador' ? 'trabajador' : 'admin',
         })
         if (e2) {
           await admin.auth.admin.deleteUser(data.user.id)
@@ -77,7 +85,7 @@ Deno.serve(async (req) => {
       }
 
       case 'cambiar_pin': {
-        const pin = generarPin()
+        const pin = pinElegido(body.pin)
         const { error } = await admin.auth.admin.updateUserById(body.user_id, { password: pin })
         if (error) return json({ error: error.message }, 400)
         await admin.from('profiles').update({ sesion_revocada_at: ahora }).eq('id', body.user_id)

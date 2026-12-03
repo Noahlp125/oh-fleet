@@ -4,7 +4,8 @@ import { fechaHora } from '../lib/formato'
 
 const TABLAS = {
   vehiculos: 'Vehículos', desplazamientos: 'Desplazamientos', multas: 'Multas', incidencias: 'Incidencias',
-  profiles: 'Trabajadores', vencimientos: 'Caducidades', repostajes: 'Repostajes',
+  profiles: 'Administradores', vencimientos: 'Caducidades', repostajes: 'Repostajes',
+  registros: 'Registro diario', personal: 'Personal', obras: 'Obras',
 }
 const ACCIONES = { INSERT: 'Alta', UPDATE: 'Cambio', DELETE: 'Borrado' }
 const OCULTOS = new Set(['id', 'created_at', 'ultimo_acceso'])
@@ -13,7 +14,7 @@ const OCULTOS = new Set(['id', 'created_at', 'ultimo_acceso'])
 function resumen(r) {
   if (r.accion !== 'UPDATE') {
     const f = r.despues || r.antes || {}
-    return f.nombre || f.descripcion || f.tipo || f.destino || f.matricula || ''
+    return f.nombre || f.fecha || f.descripcion || f.tipo || f.destino || f.matricula || ''
   }
   const cambios = Object.keys(r.despues || {})
     .filter((k) => !OCULTOS.has(k) && JSON.stringify(r.antes?.[k]) !== JSON.stringify(r.despues?.[k]))
