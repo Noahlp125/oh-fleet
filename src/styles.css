@@ -192,3 +192,25 @@ td.envolver { white-space: normal; min-width: 180px; }
 /* ---------- Pantalla de entrada ---------- */
 .login { min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; background: var(--fondo); }
 .login-caja { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 16px; }
+
+/* ---------- Calendario ---------- */
+.leyenda { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--texto-2); }
+.leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+.leyenda i, .cal-puntos i { display: inline-block; width: 10px; height: 10px; border-radius: 5px; }
+i.inc { background: #D9822B; border-radius: 2px; transform: rotate(45deg); }
+.calendario { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.cal-cab { font-size: 12px; font-weight: 600; color: var(--gris); text-align: center; padding: 4px 0; }
+.cal-dia { min-height: 96px; border-radius: 16px; border: 1px solid var(--borde); background: #fff; padding: 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; }
+.cal-dia:hover:not(:disabled) { border-color: var(--azul); box-shadow: 0 6px 18px rgba(15, 33, 64, .08); }
+.cal-dia:disabled { background: #F7F8FB; color: #A3ABBD; cursor: default; }
+.cal-dia.finde:not(:disabled) { background: #FAFBFD; }
+.cal-dia.hoy { border: 2px solid var(--marino); }
+.vacio-dia { border: none; background: transparent; min-height: 0; }
+.cal-num { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 17px; }
+.cal-puntos { display: flex; flex-wrap: wrap; gap: 4px; }
+.cal-estado { margin-top: auto; font-size: 11.5px; font-weight: 600; padding: 3px 8px; border-radius: 10px; }
+.cal-estado.completo { background: var(--celeste); color: var(--marino); }
+.cal-estado.parcial { background: #FDF0E4; color: #8A4B0F; }
+.cal-estado.vacio { color: var(--gris); padding-left: 0; }
+@media (max-width: 760px) { .cal-dia { min-height: 64px; padding: 6px; } .cal-estado { display: none; } }
+.cab-equipo .btn-suave { background: #fff; }

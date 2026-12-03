@@ -69,6 +69,9 @@ export const IcoHistorialCambios = (p) => (
 export const IcoCalendario = (p) => (
   <Svg {...p}><rect x="4" y="5" width="16" height="15" rx="2.5" /><path d="M4 10h16M8.5 3v4M15.5 3v4" /></Svg>
 )
+export const IcoReloj = (p) => (
+  <Svg {...p}><path d="M8 4h8M9 4v3a3 3 0 0 0 6 0V4" /><rect x="5" y="9" width="14" height="11" rx="2.5" /><path d="M9 13h6M9 16.5h4" /></Svg>
+)
 export const IcoMapa = (p) => (
   <Svg {...p}><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z" /><path d="M9 4v14M15 6v14" /></Svg>
 )

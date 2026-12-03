@@ -8,8 +8,12 @@ import { IcoAviso, IcoFlecha } from '../components/Iconos.jsx'
 
 const VACIO = { personas: [], vehiculo_id: '', conductor_id: '', hora_salida: '', hora_vuelta: '', sitios: [], actividad: '', incidencias: '' }
 
-function formDesde(r, encargadoId) {
-  if (!r) return { ...VACIO, personas: encargadoId ? [encargadoId] : [] }
+// Sin registro: el equipo fijo del encargado aparece ya puesto
+function formDesde(r, encargadoId, personal = []) {
+  if (!r) {
+    const equipo = personal.filter((p) => p.activo && !p.encargado && p.equipo_de === encargadoId).map((p) => p.id)
+    return { ...VACIO, personas: encargadoId ? [encargadoId, ...equipo] : [] }
+  }
   return {
     personas: (r.registro_personas || []).map((p) => p.persona_id),
     vehiculo_id: r.vehiculo_id || '',
@@ -22,8 +26,8 @@ function formDesde(r, encargadoId) {
   }
 }
 
-export default function RegistroDia({ irA }) {
-  const [fecha, setFecha] = useState(hoyISO())
+export default function RegistroDia({ irA, fechaInicial }) {
+  const [fecha, setFecha] = useState(fechaInicial || hoyISO())
   const [cat, setCat] = useState({ personal: [], vehiculos: [], obras: [] })
   const [registros, setRegistros] = useState([])
   const [sel, setSel] = useState(null)
@@ -61,11 +65,11 @@ export default function RegistroDia({ irA }) {
   }, [encargados.length, registros])
 
   useEffect(() => {
-    setForm(formDesde(regDe(sel), sel))
+    setForm(formDesde(regDe(sel), sel, cat.personal))
     setError('')
     setResultados([])
     setBusca('')
-  }, [sel, registros])
+  }, [sel, registros, cat.personal])
 
   const set = (campo, valor) => setForm((f) => ({ ...f, [campo]: valor }))
   const nombre = (id) => cat.personal.find((p) => p.id === id)?.nombre ?? '—'
@@ -122,14 +126,14 @@ export default function RegistroDia({ irA }) {
     const sitios = [...form.sitios]
     sitios[i] = { ...s, obra_id: data.id }
     set('sitios', sitios)
-    cargarCat()
+    setCat((c) => ({ ...c, obras: [...c.obras, data] })) // sin recargar el personal, para no perder lo que estás apuntando
   }
 
   async function copiarDeAyer() {
     const { data } = await supabase.from('registros').select(SELECT_REGISTRO)
       .eq('encargado_id', sel).lt('fecha', fecha).order('fecha', { ascending: false }).limit(1).maybeSingle()
     if (!data) return setError('No hay ningún registro anterior de este encargado.')
-    const f = formDesde(data, sel)
+    const f = formDesde(data, sel, cat.personal)
     setForm({ ...f, incidencias: '' })
     setAviso(`Copiado del ${new Date(data.fecha + 'T12:00').toLocaleDateString('es-ES')}. Revisa y cambia lo que sea distinto.`)
   }
@@ -232,7 +236,14 @@ export default function RegistroDia({ irA }) {
                   ))}
                   <select className="campo" aria-label="Añadir persona" value="" onChange={(e) => anadirPersona(e.target.value)} style={{ width: 200, height: 40 }}>
                     <option value="">+ Añadir persona</option>
-                    {disponibles.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
+                    {disponibles.some((p) => p.equipo_de === sel) && (
+                      <optgroup label="Su equipo">
+                        {disponibles.filter((p) => p.equipo_de === sel).map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
+                      </optgroup>
+                    )}
+                    <optgroup label="Resto del personal">
+                      {disponibles.filter((p) => p.equipo_de !== sel).map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
+                    </optgroup>
                   </select>
                 </div>
               </div>

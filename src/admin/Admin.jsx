@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { IcoCalendario, IcoCoche, IcoHistorialCambios, IcoLista, IcoLlave, IcoMapa, IcoMulta, IcoPersonas } from '../components/Iconos.jsx'
+import { IcoCalendario, IcoReloj, IcoCoche, IcoHistorialCambios, IcoLista, IcoLlave, IcoMapa, IcoMulta, IcoPersonas } from '../components/Iconos.jsx'
 import RegistroDia from './RegistroDia.jsx'
+import Calendario from './Calendario.jsx'
 import Consulta from './Consulta.jsx'
 import Historial from './Historial.jsx'
 import Vehiculos from './Vehiculos.jsx'
@@ -11,7 +12,8 @@ import Administradores from './Administradores.jsx'
 import Auditoria from './Auditoria.jsx'
 
 const SECCIONES = [
-  ['registro', 'Registro del día', IcoCalendario],
+  ['registro', 'Registro del día', IcoReloj],
+  ['calendario', 'Calendario', IcoCalendario],
   ['consulta', 'Consulta por día', IcoMapa],
   ['historial', 'Historial', IcoLista],
   ['vehiculos', 'Vehículos', IcoCoche],
@@ -49,7 +51,8 @@ export default function Admin({ perfil }) {
         </div>
       </nav>
       <main className="admin-main" key={clave}>
-        {seccion === 'registro' && <RegistroDia irA={irA} />}
+        {seccion === 'registro' && <RegistroDia irA={irA} fechaInicial={typeof datos === 'string' ? datos : null} />}
+        {seccion === 'calendario' && <Calendario irA={irA} />}
         {seccion === 'consulta' && <Consulta irA={irA} fechaInicial={typeof datos === 'string' ? datos : null} />}
         {seccion === 'historial' && <Historial irA={irA} />}
         {seccion === 'vehiculos' && <Vehiculos />}

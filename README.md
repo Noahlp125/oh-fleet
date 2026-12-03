@@ -32,6 +32,9 @@ Desde ese momento OH FLEET es un **panel solo para administración**:
 
 Los sitios se sitúan con la búsqueda de direcciones de OpenStreetMap (Nominatim) o haciendo clic en el mapa.
 
+### 1d. Permisos y equipos
+Ejecuta también `004_permisos.sql` (permisos de tablas en los proyectos nuevos de Supabase) y `005_equipos.sql` (cada trabajador asignado a su encargado).
+
 ### 2. Tu usuario administrador
 1. Ve a **Authentication › Users › Add user**, pon tu correo y una contraseña, y marca *Auto confirm*.
 2. En el SQL Editor, ejecuta esto con el UUID del usuario que acabas de crear:
