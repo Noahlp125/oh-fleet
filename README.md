@@ -35,6 +35,13 @@ Los sitios se sitúan con la búsqueda de direcciones de OpenStreetMap (Nominati
 ### 1d. Permisos y equipos
 Ejecuta también `004_permisos.sql` (permisos de tablas en los proyectos nuevos de Supabase) y `005_equipos.sql` (cada trabajador asignado a su encargado).
 
+### 1e. Parte del día por enlace (encargados)
+Ejecuta `006_partes.sql`.
+- En **Personal y obras**, en cada encargado, pulsa **Crear enlace del parte**. Copia el enlace o envíalo por WhatsApp.
+- El encargado lo abre en el móvil, sin usuario ni PIN, y rellena el parte. Puede enviarlo o corregirlo durante 7 días, mientras no esté revisado.
+- En el panel, el parte aparece como **por revisar**: en el calendario, con un punto hueco; en el registro del día, con un aviso. Al pulsar guardar queda revisado.
+- El enlace es la credencial: si se pierde o se comparte, pulsa **Crear uno nuevo** y el anterior deja de funcionar.
+
 ### 2. Tu usuario administrador
 1. Ve a **Authentication › Users › Add user**, pon tu correo y una contraseña, y marca *Auto confirm*.
 2. En el SQL Editor, ejecuta esto con el UUID del usuario que acabas de crear:

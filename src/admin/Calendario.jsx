@@ -26,7 +26,7 @@ export default function Calendario({ irA }) {
 
   useEffect(() => { cargarCatalogo().then(setCat) }, [])
   useEffect(() => {
-    supabase.from('registros').select('fecha, encargado_id, vehiculo_id, incidencias, incidencia_revisada')
+    supabase.from('registros').select('fecha, encargado_id, vehiculo_id, incidencias, incidencia_revisada, revisado')
       .gte('fecha', primero).lte('fecha', ultimo)
       .then(({ data }) => setRegistros(data || []))
   }, [mes])
@@ -60,6 +60,7 @@ export default function Calendario({ irA }) {
           {encargados.map((e) => (
             <span key={e.id}><i style={{ background: colorDe(e.id) }}></i>{e.nombre}</span>
           ))}
+          <span><i className="sin-revisar" style={{ borderColor: 'var(--gris)' }}></i>Parte enviado, por revisar</span>
           <span><i className="inc"></i>Incidencia sin revisar</span>
         </div>
         <div className="calendario">
@@ -72,19 +73,20 @@ export default function Calendario({ irA }) {
             const incidencia = delDia.some((r) => r.incidencias && !r.incidencia_revisada)
             const futuro = f > hoy
             const finde = [5, 6].includes(i % 7)
-            const estado = delDia.length === 0 ? 'vacio' : faltan > 0 ? 'parcial' : 'completo'
+            const porRevisar = delDia.filter((r) => !r.revisado).length
+            const estado = delDia.length === 0 ? 'vacio' : porRevisar ? 'revisar' : faltan > 0 ? 'parcial' : 'completo'
             return (
               <button key={f} className={`cal-dia ${f === hoy ? 'hoy' : ''} ${finde ? 'finde' : ''}`}
                 aria-label={`${Number(f.slice(8))}: ${delDia.length} registros${faltan && !futuro ? `, faltan ${faltan}` : ''}`}
                 onClick={() => irA(delDia.length ? 'consulta' : 'registro', f)} disabled={futuro}>
                 <span className="cal-num">{Number(f.slice(8))}</span>
                 <span className="cal-puntos">
-                  {delDia.map((r) => <i key={r.encargado_id} style={{ background: colorDe(r.encargado_id) }} title={encargados.find((e) => e.id === r.encargado_id)?.nombre}></i>)}
+                  {delDia.map((r) => <i key={r.encargado_id} className={r.revisado ? '' : 'sin-revisar'} style={{ background: r.revisado ? colorDe(r.encargado_id) : 'transparent', borderColor: colorDe(r.encargado_id) }} title={encargados.find((e) => e.id === r.encargado_id)?.nombre + (r.revisado ? '' : ' · por revisar')}></i>)}
                   {incidencia && <i className="inc" title="Incidencia sin revisar"></i>}
                 </span>
                 {!futuro && activos.length > 0 && (
                   <span className={`cal-estado ${estado}`}>
-                    {estado === 'completo' ? 'Completo' : estado === 'parcial' ? `Faltan ${faltan}` : finde ? '' : 'Sin registrar'}
+                    {estado === 'completo' ? 'Completo' : estado === 'revisar' ? `${porRevisar} por revisar` : estado === 'parcial' ? `Faltan ${faltan}` : finde ? '' : 'Sin registrar'}
                   </span>
                 )}
               </button>

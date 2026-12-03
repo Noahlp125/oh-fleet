@@ -12,6 +12,7 @@ export default function PersonalObras() {
   const [resultados, setResultados] = useState([])
   const [errorP, setErrorP] = useState('')
   const [errorO, setErrorO] = useState('')
+  const [enlace, setEnlace] = useState(null) // { persona, url }
 
   async function cargar() {
     const [{ data: p }, { data: o }] = await Promise.all([
@@ -58,6 +59,39 @@ export default function PersonalObras() {
     }
     cargar()
   }
+  const urlParte = (token) => `${window.location.origin}/parte/${token}`
+  async function verEnlace(p) {
+    setErrorP('')
+    let token = p.parte_token
+    if (!token) {
+      const { data, error } = await supabase.rpc('generar_enlace_parte', { p_persona: p.id })
+      if (error) return setErrorP(mensajeError(error))
+      token = data
+      cargar()
+    }
+    setEnlace({ persona: p, url: urlParte(token) })
+  }
+  async function regenerarEnlace() {
+    if (!confirm('El enlace anterior dejará de funcionar. ¿Crear uno nuevo?')) return
+    const { data, error } = await supabase.rpc('generar_enlace_parte', { p_persona: enlace.persona.id })
+    if (error) return setErrorP(mensajeError(error))
+    setEnlace({ ...enlace, url: urlParte(data) })
+    cargar()
+  }
+  async function quitarEnlace() {
+    if (!confirm('El enlace dejará de funcionar. ¿Desactivarlo?')) return
+    await supabase.rpc('quitar_enlace_parte', { p_persona: enlace.persona.id })
+    setEnlace(null)
+    cargar()
+  }
+  async function copiar() {
+    try { await navigator.clipboard.writeText(enlace.url); alert('Enlace copiado') } catch { prompt('Copia el enlace:', enlace.url) }
+  }
+  const textoWhatsApp = () => encodeURIComponent(
+    `Hola ${enlace.persona.nombre.split(' ')[0]}, este es tu enlace para el parte del día de OH FLEET:\n${enlace.url}\n\n` +
+    'Ábrelo al terminar la jornada y rellena quién ha ido, el vehículo, dónde habéis estado y qué habéis hecho. ' +
+    'Guárdalo en la pantalla de inicio del móvil para tenerlo a mano. Es personal, no lo compartas.')
+
   async function borrarObra(o) {
     if (!confirm(`¿Borrar la obra ${o.nombre}? Los registros antiguos conservan el nombre del sitio.`)) return
     const { error } = await supabase.from('obras').delete().eq('id', o.id)
@@ -143,6 +177,11 @@ export default function PersonalObras() {
               <div className="cab-equipo" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 14, background: g.encargado ? 'var(--celeste)' : '#EEF0F4' }}>
                 <b style={{ flex: '1 1 180px' }}>{g.encargado ? `Equipo de ${g.encargado.nombre}` : 'Sin equipo fijo'}</b>
                 <span className="ayuda">{g.miembros.length} {g.miembros.length === 1 ? 'persona' : 'personas'}</span>
+                {g.encargado && (
+                  <button type="button" className="btn btn-primario btn-peq" onClick={() => verEnlace(g.encargado)}>
+                    {g.encargado.parte_token ? 'Enlace del parte' : 'Crear enlace del parte'}
+                  </button>
+                )}
                 {g.encargado && <FilaAcciones p={g.encargado} />}
               </div>
               {g.miembros.map((p) => (
@@ -202,6 +241,26 @@ export default function PersonalObras() {
           </div>
         </section>
       </div>
+      {enlace && (
+        <div className="modal-fondo" role="dialog" aria-modal="true" aria-labelledby="titulo-enlace">
+          <div className="modal" style={{ maxWidth: 520 }}>
+            <h2 id="titulo-enlace" style={{ fontSize: 22 }}>Enlace del parte · {enlace.persona.nombre}</h2>
+            <p style={{ margin: 0, fontSize: 14, color: 'var(--texto-2)', lineHeight: 1.45 }}>
+              Con este enlace rellena el parte del día desde el móvil, sin usuario ni PIN. Lo que envíe entra en el panel como «pendiente de revisar».
+            </p>
+            <input className="campo" readOnly value={enlace.url} onFocus={(e) => e.target.select()} aria-label="Enlace" style={{ fontSize: 13 }} />
+            <div className="acciones">
+              <button className="btn btn-primario" onClick={copiar}>Copiar enlace</button>
+              <a className="btn btn-borde" href={`https://wa.me/?text=${textoWhatsApp()}`} target="_blank" rel="noreferrer">Enviar por WhatsApp</a>
+            </div>
+            <div className="acciones">
+              <button className="btn btn-suave btn-peq" onClick={regenerarEnlace}>Crear uno nuevo</button>
+              <button className="btn btn-suave btn-peq" onClick={quitarEnlace}>Desactivar</button>
+            </div>
+            <button className="btn btn-suave" onClick={() => setEnlace(null)}>Cerrar</button>
+          </div>
+        </div>
+      )}
     </>
   )
 }

@@ -103,6 +103,7 @@ export default function Consulta({ fechaInicial, irA }) {
                 {r.vehiculo ? ` · ${r.vehiculo.nombre}, conducía ${r.conductor?.nombre ?? '—'}` : ' · Sin vehículo'}
               </span>
               {sitiosTexto(r) && <span style={{ fontSize: 13, color: 'var(--texto-2)' }}>{ordenarSitios(r).map((s, i) => `${i + 1}. ${s.nombre}`).join(' · ')}</span>}
+              {!r.revisado && <span className="pill" style={{ background: '#FDF0E4', color: '#8A4B0F', alignSelf: 'flex-start' }}>Enviado por el encargado · por revisar</span>}
               {r.actividad && <span style={{ fontSize: 14 }}>{r.actividad}</span>}
               {r.incidencias && <span style={{ fontSize: 13, padding: '8px 12px', borderRadius: 12, background: '#FDF0E4', color: '#8A4B0F' }}>Incidencia: {r.incidencias}</span>}
             </button>

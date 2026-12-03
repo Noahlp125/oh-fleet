@@ -39,6 +39,7 @@ export default function RegistroDia({ irA, fechaInicial }) {
   const [error, setError] = useState('')
   const [aviso, setAviso] = useState('')
   const [guardando, setGuardando] = useState(false)
+  const [situando, setSituando] = useState(null) // índice del sitio que se va a situar con un clic
 
   const encargados = cat.personal.filter((p) => p.encargado && p.activo)
   const regDe = (id) => registros.find((r) => r.encargado_id === id)
@@ -108,6 +109,13 @@ export default function RegistroDia({ irA, fechaInicial }) {
     setBuscando(false)
   }
   function clicMapa(lat, lng) {
+    if (situando != null) {
+      const x = [...form.sitios]
+      x[situando] = { ...x[situando], lat, lng }
+      set('sitios', x)
+      setSituando(null)
+      return
+    }
     const n = prompt('¿Cómo se llama este sitio?', busca.trim() || 'Punto en el mapa')
     if (n === null) return
     anadirSitio({ nombre: n.trim() || 'Punto en el mapa', lat, lng })
@@ -209,7 +217,7 @@ export default function RegistroDia({ irA, fechaInicial }) {
                     </span>
                   </span>
                   <span className="pill" style={activo ? { background: '#fff', color: 'var(--marino)' } : r ? { background: 'var(--celeste)', color: 'var(--marino)' } : { background: '#EEF0F4', color: 'var(--texto-2)' }}>
-                    {activo ? 'Editando' : r ? 'Registrado' : 'Llamar'}
+                    {activo ? 'Editando' : r ? (r.revisado ? 'Registrado' : 'Por revisar') : 'Llamar'}
                   </span>
                 </button>
               )
@@ -217,6 +225,11 @@ export default function RegistroDia({ irA, fechaInicial }) {
           </div>
 
           {aviso && <div className="exito" role="status">{aviso}</div>}
+          {regDe(sel)?.origen === 'encargado' && !regDe(sel)?.revisado && (
+            <div className="info" style={{ background: '#FDF0E4', color: '#8A4B0F' }}>
+              <b>Parte enviado por {nombre(sel)}, pendiente de revisar.</b> Comprueba los datos, sitúa en el mapa los sitios que falten y pulsa guardar para darlo por revisado.
+            </div>
+          )}
 
           <div className="columnas" style={{ alignItems: 'flex-start' }}>
             <form className="card seccion" onSubmit={guardar} style={{ flexBasis: 460 }}>
@@ -272,7 +285,12 @@ export default function RegistroDia({ irA, fechaInicial }) {
                     <span className="marcador" style={{ width: 28, height: 28, borderWidth: 2, flex: 'none' }}>{i + 1}</span>
                     <span style={{ flex: 1, minWidth: 0, fontWeight: 500, color: 'var(--texto)' }}>
                       {s.nombre}
-                      {s.lat == null && <span className="ayuda" style={{ display: 'block' }}>Sin situar en el mapa</span>}
+                      {s.lat == null && (
+                        <button type="button" onClick={() => setSituando(situando === i ? null : i)}
+                          style={{ display: 'block', background: 'none', border: 'none', padding: 0, color: situando === i ? 'var(--error)' : 'var(--azul)', fontSize: 12, fontWeight: 600 }}>
+                          {situando === i ? 'Haz clic en el mapa… (cancelar)' : 'Sin situar · Situar en el mapa'}
+                        </button>
+                      )}
                       {s.lat != null && !s.obra_id && <button type="button" onClick={() => guardarComoObra(i)} style={{ display: 'block', background: 'none', border: 'none', padding: 0, color: 'var(--azul)', fontSize: 12, fontWeight: 600 }}>Guardar en obras</button>}
                     </span>
                     <input className="campo" type="time" aria-label={`Hora en ${s.nombre}`} value={s.hora} style={{ width: 110, height: 38 }}
@@ -324,7 +342,7 @@ export default function RegistroDia({ irA, fechaInicial }) {
                 grupos={[{ id: 'equipo', color: '#3A64B8', sitios: form.sitios.map((s, i) => ({ ...s, num: i + 1, titulo: s.nombre, detalle: s.hora ? `A las ${s.hora}` : '' })) }]}
               />
               <p className="ayuda" style={{ margin: '0 6px 4px', fontSize: 13 }}>
-                Haz clic en el mapa para añadir un sitio. La ruta une los sitios en el orden apuntado (es aproximada).
+                {situando != null ? `Haz clic en el mapa para situar «${form.sitios[situando]?.nombre}».` : 'Haz clic en el mapa para añadir un sitio.'} La ruta une los sitios en el orden apuntado (es aproximada).
               </p>
             </section>
           </div>

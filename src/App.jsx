@@ -2,8 +2,17 @@ import { useEffect, useState } from 'react'
 import { supabase } from './lib/supabase'
 import Login from './Login.jsx'
 import Admin from './admin/Admin.jsx'
+import Parte from './Parte.jsx'
+
+// Enlace del parte del encargado: /parte/<token>
+const rutaParte = window.location.pathname.match(/^\/parte\/([A-Za-z0-9]{32,})\/?$/)
 
 export default function App() {
+  if (rutaParte) return <Parte token={rutaParte[1]} />
+  return <Panel />
+}
+
+function Panel() {
   const [session, setSession] = useState(undefined) // undefined = cargando
   const [perfil, setPerfil] = useState(null)
   const [aviso, setAviso] = useState('')
@@ -43,6 +52,12 @@ export default function App() {
   if (session === undefined || (session && !perfil && !aviso)) {
     return <div className="cargando">Cargando…</div>
   }
-  if (!session || !perfil) return <Login aviso={aviso} />
+  if (!session || !perfil) {
+    // Si en este móvil se abrió antes un enlace de parte (p. ej. instalado en la pantalla de inicio), volver a él
+    let token = null
+    try { token = localStorage.getItem('oh_parte_token') } catch { /* sin almacenamiento */ }
+    if (!session && token && /^[A-Za-z0-9]{32,}$/.test(token)) return <Parte token={token} />
+    return <Login aviso={aviso} />
+  }
   return <Admin perfil={perfil} />
 }

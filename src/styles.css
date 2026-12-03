@@ -214,3 +214,5 @@ i.inc { background: #D9822B; border-radius: 2px; transform: rotate(45deg); }
 .cal-estado.vacio { color: var(--gris); padding-left: 0; }
 @media (max-width: 760px) { .cal-dia { min-height: 64px; padding: 6px; } .cal-estado { display: none; } }
 .cab-equipo .btn-suave { background: #fff; }
+.leyenda i.sin-revisar, .cal-puntos i.sin-revisar { background: transparent; border: 2px solid; box-sizing: border-box; }
+.cal-estado.revisar { background: #FDF0E4; color: #8A4B0F; }
