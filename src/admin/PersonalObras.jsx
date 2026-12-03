@@ -59,7 +59,8 @@ export default function PersonalObras() {
     }
     cargar()
   }
-  const urlParte = (token) => `${window.location.origin}/parte/${token}`
+  // Dirección pública fija (VITE_APP_URL en Vercel); si no está, la del navegador
+  const urlParte = (token) => `${(import.meta.env.VITE_APP_URL || window.location.origin).replace(/\/$/, '')}/parte/${token}`
   async function verEnlace(p) {
     setErrorP('')
     let token = p.parte_token
