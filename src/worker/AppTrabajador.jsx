@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { duracion, fechaLarga, hora, iniciales, km } from '../lib/formato'
-import { IcoCoche, IcoDevolver, IcoFlecha, IcoSalida, IcoSalir } from '../components/Iconos.jsx'
+import { IcoCoche, IcoDevolver, IcoFlecha, IcoSalida, IcoSalir, IcoSurtidor, IcoUbicacion } from '../components/Iconos.jsx'
+import { obtenerUbicacion } from '../lib/geo'
+import Repostaje from './Repostaje.jsx'
 import { BarraInferior } from '../components/Movil.jsx'
 import Salida from './Salida.jsx'
 import Devolucion from './Devolucion.jsx'
@@ -41,6 +43,22 @@ export default function AppTrabajador({ perfil }) {
 
   useEffect(() => { cargar() }, [cargar])
 
+  // Ubicación en directo: solo con un desplazamiento abierto en el que el trabajador
+  // aceptó compartirla, y solo mientras la app está abierta (cada 3 min y al volver a ella).
+  const compartiendo = !!abierto?.compartir_ubicacion
+  useEffect(() => {
+    if (!compartiendo) return
+    const enviar = async () => {
+      const u = await obtenerUbicacion()
+      if (u) supabase.rpc('registrar_ubicacion', { p_lat: u.lat, p_lng: u.lng, p_precision: u.precision })
+    }
+    enviar()
+    const t = setInterval(enviar, 3 * 60 * 1000)
+    const alVolver = () => { if (document.visibilityState === 'visible') enviar() }
+    document.addEventListener('visibilitychange', alVolver)
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', alVolver) }
+  }, [compartiendo, abierto?.id])
+
   function terminado(texto) {
     setMensaje(texto)
     setPantalla('inicio')
@@ -49,6 +67,7 @@ export default function AppTrabajador({ perfil }) {
 
   if (pantalla === 'salida') return <Salida perfil={perfil} onVolver={() => setPantalla('inicio')} onHecho={terminado} />
   if (pantalla === 'devolucion' && abierto) return <Devolucion desplazamiento={abierto} onVolver={() => setPantalla('inicio')} onHecho={terminado} />
+  if (pantalla === 'repostaje' && abierto) return <Repostaje desplazamiento={abierto} onVolver={() => setPantalla('inicio')} onHecho={terminado} />
 
   const barra = <BarraInferior actual={pantalla} onCambiar={(p) => { setMensaje(''); setPantalla(p) }} />
 
@@ -98,6 +117,11 @@ export default function AppTrabajador({ perfil }) {
               <span className="grande">{duracion(abierto.salida_at)}</span>
               <p>Desde las {hora(abierto.salida_at)} · {abierto.vehiculo.matricula}</p>
               <p>{abierto.destino} · {km(abierto.km_inicial)} km al salir</p>
+              {compartiendo && (
+                <p style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6 }}>
+                  <IcoUbicacion size={15} /> Ubicación compartida mientras tengas el vehículo
+                </p>
+              )}
             </>
           ) : (
             <>
@@ -121,6 +145,14 @@ export default function AppTrabajador({ perfil }) {
             <span className="sub">{abierto ? 'Cierra tu desplazamiento' : 'No llevas ningún vehículo'}</span>
           </button>
         </div>
+
+        {abierto && (
+          <button className="card" style={{ padding: 16, display: 'flex', alignItems: 'center', gap: 14, textAlign: 'left' }} onClick={() => { setMensaje(''); setPantalla('repostaje') }}>
+            <span className="circulo"><IcoSurtidor /></span>
+            <span style={{ flex: 1 }}><b style={{ display: 'block' }}>Registrar repostaje</b><span className="ayuda" style={{ fontSize: 13 }}>Litros, importe y foto del ticket</span></span>
+            <span className="circulo-btn"><IcoFlecha size={18} /></span>
+          </button>
+        )}
 
         <section className="resumen">
           <h2>Tu mes</h2>

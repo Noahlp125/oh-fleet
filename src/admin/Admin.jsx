@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { IcoAviso, IcoCoche, IcoLista, IcoLlave, IcoMulta, IcoPanel } from '../components/Iconos.jsx'
+import { IcoAviso, IcoCoche, IcoHistorialCambios, IcoLista, IcoLlave, IcoMapa, IcoMulta, IcoPanel, IcoSurtidor } from '../components/Iconos.jsx'
+import Mapa from './Mapa.jsx'
+import Repostajes from './Repostajes.jsx'
+import Auditoria from './Auditoria.jsx'
 import Panel from './Panel.jsx'
 import Vehiculos from './Vehiculos.jsx'
 import Trabajadores from './Trabajadores.jsx'
@@ -10,11 +13,14 @@ import Incidencias from './Incidencias.jsx'
 
 const SECCIONES = [
   ['panel', 'Panel', IcoPanel],
+  ['mapa', 'Mapa', IcoMapa],
   ['vehiculos', 'Vehículos', IcoCoche],
   ['trabajadores', 'Trabajadores', IcoLlave],
   ['desplazamientos', 'Desplazamientos', IcoLista],
   ['multas', 'Multas', IcoMulta],
   ['incidencias', 'Incidencias', IcoAviso],
+  ['repostajes', 'Repostajes', IcoSurtidor],
+  ['auditoria', 'Registro de cambios', IcoHistorialCambios],
 ]
 
 export default function Admin({ perfil }) {
@@ -40,7 +46,7 @@ export default function Admin({ perfil }) {
         <div className="pie">
           <b>{perfil.nombre}</b><br />
           <a href="/" style={{ color: '#fff' }}>Abrir app móvil</a> · <button onClick={() => supabase.auth.signOut()}>Salir</button>
-          <p style={{ margin: '10px 0 0', fontSize: 12, opacity: .8 }}>Odoo y GPS continuo: fase 2</p>
+          <p style={{ margin: '10px 0 0', fontSize: 12, opacity: .8 }}>Integración con Odoo: fase 2</p>
         </div>
       </nav>
       <main className="admin-main">
@@ -50,6 +56,9 @@ export default function Admin({ perfil }) {
         {seccion === 'desplazamientos' && <Desplazamientos />}
         {seccion === 'multas' && <Multas previa={multaPrevia} />}
         {seccion === 'incidencias' && <Incidencias />}
+        {seccion === 'mapa' && <Mapa />}
+        {seccion === 'repostajes' && <Repostajes />}
+        {seccion === 'auditoria' && <Auditoria />}
       </main>
     </div>
   )

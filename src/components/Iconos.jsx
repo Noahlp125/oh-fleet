@@ -60,6 +60,15 @@ export const IcoLista = (p) => (
 export const IcoSalir = (p) => (
   <Svg {...p}><path d="M10 4H5v16h5" /><path d="M14 16l4-4-4-4" /><path d="M18 12H9" /></Svg>
 )
+export const IcoSurtidor = (p) => (
+  <Svg {...p}><path d="M5 20V5a1.5 1.5 0 0 1 1.5-1.5h6A1.5 1.5 0 0 1 14 5v15" /><path d="M3.5 20h12" /><path d="M7.5 7.5h4" /><path d="M14 10h2a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 0 3 0V8.5L18 6" /></Svg>
+)
+export const IcoHistorialCambios = (p) => (
+  <Svg {...p}><path d="M4 12a8 8 0 1 0 2.4-5.7" /><path d="M4 4v4h4" /><path d="M12 8v4l2.5 1.5" /></Svg>
+)
+export const IcoCalendario = (p) => (
+  <Svg {...p}><rect x="4" y="5" width="16" height="15" rx="2.5" /><path d="M4 10h16M8.5 3v4M15.5 3v4" /></Svg>
+)
 export const IcoMapa = (p) => (
   <Svg {...p}><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z" /><path d="M9 4v14M15 6v14" /></Svg>
 )

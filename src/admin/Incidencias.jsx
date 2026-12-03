@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase, mensajeError } from '../lib/supabase'
 import { fechaHora } from '../lib/formato'
+import { VerFoto } from '../components/Foto.jsx'
 
 export default function Incidencias() {
   const [filas, setFilas] = useState([])
@@ -57,7 +58,7 @@ export default function Incidencias() {
       <section className="card seccion">
         <div className="tabla-caja">
           <table>
-            <thead><tr><th>Fecha</th><th>Vehículo</th><th>Registrada por</th><th>Descripción</th><th>Estado</th><th></th></tr></thead>
+            <thead><tr><th>Fecha</th><th>Vehículo</th><th>Registrada por</th><th>Descripción</th><th>Fotos</th><th>Estado</th><th></th></tr></thead>
             <tbody>
               {filas.map((i) => (
                 <tr key={i.id}>
@@ -65,6 +66,7 @@ export default function Incidencias() {
                   <td>{i.vehiculo?.nombre}</td>
                   <td>{i.desplazamiento?.conductor?.nombre ?? 'Administración'}</td>
                   <td className="envolver">{i.descripcion}</td>
+                  <td><div className="acciones">{(i.fotos || []).length ? i.fotos.map((f, n) => <VerFoto key={f} ruta={f} texto={`Foto ${n + 1}`} />) : '—'}</div></td>
                   <td><span className={`pill ${i.estado === 'pendiente' ? 'pill-azul' : 'pill-gris'}`}>{i.estado === 'pendiente' ? 'Pendiente' : 'Revisada'}</span></td>
                   <td><button className="btn btn-suave btn-peq" onClick={() => alternar(i)}>{i.estado === 'pendiente' ? 'Marcar revisada' : 'Reabrir'}</button></td>
                 </tr>

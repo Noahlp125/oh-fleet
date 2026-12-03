@@ -4,6 +4,8 @@ import { obtenerUbicacion } from '../lib/geo'
 import { fechaHora, km } from '../lib/formato'
 import { IcoFlecha, IcoPersonas, IcoUbicacion } from '../components/Iconos.jsx'
 import { Cabecera } from '../components/Movil.jsx'
+import { FotoInput } from '../components/Foto.jsx'
+import { subirFoto } from '../lib/fotos'
 
 const MOTIVOS = ['Montaje en obra', 'Visita a cliente', 'Compra de material', 'Transporte de material', 'Gestiones', 'Otro']
 
@@ -18,6 +20,7 @@ export default function Salida({ perfil, onVolver, onHecho }) {
   const [acomp, setAcomp] = useState([])
   const [nuevoAcomp, setNuevoAcomp] = useState('')
   const [conUbicacion, setConUbicacion] = useState(true)
+  const [fotoKm, setFotoKm] = useState(null)
   const [error, setError] = useState('')
   const [enviando, setEnviando] = useState(false)
 
@@ -61,10 +64,20 @@ export default function Salida({ perfil, onVolver, onHecho }) {
     if (!motivoFinal) return setError('Indica el motivo.')
     if (conAcomp && nuevoAcomp.trim()) return setError('Pulsa «Añadir» para guardar el acompañante que has escrito.')
     if (conAcomp && acomp.length === 0) return setError('Añade a las personas que van contigo o desmarca la casilla.')
+    if (!fotoKm) return setError('Haz una foto del cuentakilómetros.')
 
     setEnviando(true)
+    let rutaFoto
+    try {
+      rutaFoto = await subirFoto(fotoKm, 'km')
+    } catch (e) {
+      setEnviando(false)
+      return setError(e.message)
+    }
     const ubic = conUbicacion ? await obtenerUbicacion() : null
     const { error } = await supabase.rpc('registrar_salida', {
+      p_foto_km: rutaFoto,
+      p_compartir_ubicacion: conUbicacion,
       p_vehiculo_id: vehiculoId,
       p_km_inicial: kmNum,
       p_destino: destino.trim(),
@@ -115,6 +128,7 @@ export default function Salida({ perfil, onVolver, onHecho }) {
         <input className="campo" inputMode="numeric" value={kmInicial} onChange={(e) => setKmInicial(e.target.value)} placeholder="Ej. 84210" />
         {vehiculo?.km_actual != null && <span className="ayuda">Último registrado: {km(vehiculo.km_actual)} km. Compruébalo en el cuadro.</span>}
       </label>
+      <FotoInput etiqueta="Foto del cuentakilómetros" ayuda="Que se lean bien los kilómetros." value={fotoKm} onChange={setFotoKm} />
       <label className="etiqueta">
         Destino
         <input className="campo" value={destino} onChange={(e) => setDestino(e.target.value)} placeholder="Ej. Obra en Hellín" />
@@ -157,8 +171,8 @@ export default function Salida({ perfil, onVolver, onHecho }) {
       <label className="check">
         <span className="circulo" style={{ width: 40, height: 40 }}><IcoUbicacion size={20} /></span>
         <span style={{ flex: 1 }}>
-          <b style={{ fontSize: 14 }}>Guardar ubicación de salida</b>
-          <span className="ayuda" style={{ display: 'block' }}>Solo este punto, no se sigue el recorrido</span>
+          <b style={{ fontSize: 14 }}>Compartir ubicación del vehículo</b>
+          <span className="ayuda" style={{ display: 'block' }}>Y mientras tengas el vehículo y la app abierta. Al devolverlo, se deja de enviar.</span>
         </span>
         <input type="checkbox" checked={conUbicacion} onChange={(e) => setConUbicacion(e.target.checked)} />
       </label>

@@ -119,6 +119,18 @@ textarea.campo { height: auto; min-height: 76px; padding: 13px 16px; resize: ver
 .lista-hist { display: flex; flex-direction: column; gap: 10px; }
 .lista-hist .card { padding: 16px; display: flex; gap: 14px; align-items: flex-start; }
 .lista-hist p { margin: 4px 0 0; font-size: 13px; color: var(--gris); }
+.foto-btn { position: relative; height: 50px; border-radius: 16px; border: 1.5px dashed #A9BCE0; background: #F5F8FE; color: var(--marino); display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 14px; cursor: pointer; }
+.foto-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.foto-btn:focus-within { outline: 3px solid #9DB6E6; outline-offset: 2px; }
+.miniaturas { display: flex; flex-wrap: wrap; gap: 8px; }
+.miniatura { position: relative; width: 84px; height: 84px; border-radius: 14px; overflow: hidden; border: 1px solid var(--borde); }
+.miniatura img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.miniatura button { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border-radius: 14px; border: none; background: rgba(15, 33, 64, .75); color: #fff; font-size: 16px; line-height: 1; }
+.mapa { height: 560px; border-radius: 20px; overflow: hidden; border: 1px solid var(--borde); z-index: 0; }
+.marcador { width: 38px; height: 38px; border-radius: 19px; background: var(--grad-marino); color: #fff; display: flex; align-items: center; justify-content: center; border: 3px solid #fff; box-shadow: 0 6px 16px rgba(15, 33, 64, .35); font: 700 12px Inter, sans-serif; }
+.marcador.antiguo { background: #8C97AE; }
+.leaflet-popup-content-wrapper { border-radius: 16px; }
+.leaflet-popup-content { font: 14px/1.45 Inter, sans-serif; color: var(--texto); }
 .volver { align-self: flex-start; background: none; border: none; color: var(--azul); font-weight: 600; padding: 8px 0; min-height: 44px; }
 
 /* ---------- Panel de administración ---------- */

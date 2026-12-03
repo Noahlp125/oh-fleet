@@ -16,6 +16,9 @@ Es una PWA hecha con React y Vite, con Supabase para el inicio de sesión, la ba
    - Deja **Confirm email** como quieras. Los usuarios se crean ya confirmados.
 4. En **Authentication › Policies** (o *Password settings*), deja la longitud mínima en **6**, que es lo que mide el PIN.
 
+### 1b. Mejoras (fotos, mapa, caducidades, repostajes, auditoría)
+Ejecuta también `supabase/migrations/002_mejoras.sql` en el SQL Editor, **después** del 001.
+
 ### 2. Tu usuario administrador
 1. Ve a **Authentication › Users › Add user**, pon tu correo y una contraseña, y marca *Auto confirm*.
 2. En el SQL Editor, ejecuta esto con el UUID del usuario que acabas de crear:
@@ -34,6 +37,25 @@ supabase functions deploy admin-users
 ```
 La función usa `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY`, que Supabase ya inyecta. No hay que configurar nada más.
 La *service role key* **nunca** va en el frontend.
+
+### 3b. Avisos por correo (multas sin identificar e incidencias nuevas)
+1. Crea una cuenta gratis en **resend.com** y saca una **API key**.
+   - Si verificas el dominio `ohcasasmodulares.com` en Resend, podrás enviar desde `avisos@ohcasasmodulares.com` a quien quieras.
+   - Sin verificar, solo puedes enviar al correo con el que te registraste en Resend, usando el remitente `onboarding@resend.dev`.
+2. Despliega la función:
+   ```bash
+   npx supabase functions deploy notificar --no-verify-jwt --use-api
+   ```
+3. Configura los secretos en **Edge Functions › Secrets**, o así:
+   ```bash
+   npx supabase secrets set RESEND_API_KEY=re_xxx AVISOS_EMAIL=admin@ohcasasmodulares.com,tu@correo.com \
+     AVISOS_FROM="OH FLEET <avisos@ohcasasmodulares.com>" WEBHOOK_SECRET=una-cadena-larga-aleatoria \
+     APP_URL=https://tu-app.vercel.app
+   ```
+4. En **Database › Webhooks › Create a new hook**, crea dos webhooks:
+   - **Tabla:** `multas` en uno e `incidencias` en el otro. **Evento:** Insert.
+   - **Tipo:** HTTP Request, **POST**, a la URL `https://TU_PROJECT_REF.supabase.co/functions/v1/notificar`.
+   - **Cabecera HTTP:** `x-webhook-secret` = el mismo `WEBHOOK_SECRET`.
 
 ### 4. Frontend
 ```bash
@@ -72,15 +94,27 @@ Los usuarios que entran con teléfono se guardan internamente como `teléfono@mo
 - Hay incidencias pendientes de revisar.
 - Hay multas sin identificar.
 
+## Ubicación y mapa
+- Al registrar la salida, el trabajador elige si comparte la ubicación (`compartir_ubicacion`).
+- Si la comparte, la app envía su posición **solo mientras el desplazamiento está abierto y la app está abierta**: cada 3 minutos y cada vez que vuelve a abrirla. Como máximo se guarda una posición cada 90 segundos.
+- Al registrar la devolución, deja de enviarse.
+- Es una PWA, así que con la app cerrada o el móvil bloqueado el navegador no envía nada. En el mapa ese vehículo aparece en **gris**, con su última posición.
+- Para tener seguimiento real en segundo plano hacen falta localizadores GPS en los coches (fase 2).
+- Las posiciones antiguas se borran con `select purgar_ubicaciones(90);`, que elimina las de más de 90 días. Se puede programar con `pg_cron`.
+
 ## Protección de datos
-- La ubicación es **puntual** (solo al salir y al devolver) y opcional para el trabajador. No hay seguimiento continuo.
+- La ubicación solo se guarda **durante un desplazamiento abierto** y si el trabajador lo acepta al salir. Fuera de eso no se registra nada.
+- Las fotos van en un bucket **privado**. Cada trabajador solo puede subir a su carpeta y ver lo suyo; administración lo ve todo.
 - Antes de usarla hay que **informar por escrito** a los trabajadores de qué se registra, con qué finalidad (control de la flota e identificación de multas) y durante cuánto tiempo. Conviene revisarlo con la persona responsable de protección de datos.
 
 ## Seguridad: notas
 - PIN de 6 cifras: Supabase Auth limita los intentos de inicio de sesión por IP. Si en el futuro hace falta más, se puede activar CAPTCHA en Auth.
 - `xlsx` (SheetJS 0.18.5) solo se usa para **escribir** Excel. Sus avisos conocidos afectan a la lectura de archivos no fiables, que aquí no se hace.
 
+## Registro de cambios
+Todas las altas, cambios y borrados en vehículos, desplazamientos, multas, incidencias, trabajadores, caducidades y repostajes se guardan en la tabla `auditoria`, con quién lo hizo, cuándo, y los datos de antes y de después.
+Solo administración puede leerla, y nadie puede modificarla desde la app.
+
 ## Fase 2
-- Integración con Odoo: empleados y vehículos de flota (`fleet.vehicle`), y multas como gastos.
-- GPS continuo con dispositivos en los vehículos.
-- Avisos por correo o notificación cuando salte una alerta.
+- Integración con Odoo: empleados y vehículos de flota (`fleet.vehicle`), y multas y repostajes como gastos.
+- Localizadores GPS en los vehículos, para tener seguimiento real en segundo plano.

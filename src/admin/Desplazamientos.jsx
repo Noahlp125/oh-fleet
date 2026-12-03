@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase'
 import { fechaHora, km } from '../lib/formato'
 import { enlaceMapa } from '../lib/geo'
 import { exportarCSV, exportarExcel } from '../lib/exportar'
+import { VerFoto } from '../components/Foto.jsx'
 
 export default function Desplazamientos() {
   const [filas, setFilas] = useState([])
@@ -77,7 +78,7 @@ export default function Desplazamientos() {
         </div>
         <div className="tabla-caja">
           <table>
-            <thead><tr><th>Conductor</th><th>Acompañantes</th><th>Vehículo</th><th>Salida</th><th>Devolución</th><th>Km</th><th>Destino</th><th>Motivo</th><th>Incidencias</th><th>Ubicación</th></tr></thead>
+            <thead><tr><th>Conductor</th><th>Acompañantes</th><th>Vehículo</th><th>Salida</th><th>Devolución</th><th>Km</th><th>Destino</th><th>Motivo</th><th>Incidencias</th><th>Fotos km</th><th>Ubicación</th></tr></thead>
             <tbody>
               {filas.map((d) => (
                 <tr key={d.id}>
@@ -90,6 +91,7 @@ export default function Desplazamientos() {
                   <td className="envolver">{d.destino}</td>
                   <td>{d.motivo}</td>
                   <td className="envolver">{d.incidencias || '—'}</td>
+                  <td><div className="acciones"><VerFoto ruta={d.foto_km_salida} texto="Salida" />{d.foto_km_devolucion && <VerFoto ruta={d.foto_km_devolucion} texto="Llegada" />}</div></td>
                   <td>
                     {enlaceMapa(d.salida_lat, d.salida_lng) && <a href={enlaceMapa(d.salida_lat, d.salida_lng)} target="_blank" rel="noreferrer">Salida</a>}
                     {enlaceMapa(d.devolucion_lat, d.devolucion_lng) && <> · <a href={enlaceMapa(d.devolucion_lat, d.devolucion_lng)} target="_blank" rel="noreferrer">Llegada</a></>}

@@ -4,10 +4,14 @@ import { obtenerUbicacion } from '../lib/geo'
 import { duracion, hora, km } from '../lib/formato'
 import { IcoFlecha, IcoUbicacion } from '../components/Iconos.jsx'
 import { Cabecera } from '../components/Movil.jsx'
+import { FotoInput } from '../components/Foto.jsx'
+import { subirFoto } from '../lib/fotos'
 
 export default function Devolucion({ desplazamiento: d, onVolver, onHecho }) {
   const [kmFinal, setKmFinal] = useState('')
   const [conUbicacion, setConUbicacion] = useState(true)
+  const [fotoKm, setFotoKm] = useState(null)
+  const [fotosDanos, setFotosDanos] = useState([])
   const [incidencias, setIncidencias] = useState('')
   const [observaciones, setObservaciones] = useState('')
   const [error, setError] = useState('')
@@ -22,11 +26,23 @@ export default function Devolucion({ desplazamiento: d, onVolver, onHecho }) {
     setError('')
     if (Number.isNaN(kmNum)) return setError('Indica el kilometraje final.')
     if (recorridos < 0) return setError(`El kilometraje final no puede ser menor que el inicial (${km(d.km_inicial)}).`)
+    if (!fotoKm) return setError('Haz una foto del cuentakilómetros.')
     if (recorridos > 1500 && !confirm(`Son ${km(recorridos)} km. ¿Es correcto?`)) return
 
     setEnviando(true)
+    let rutaKm
+    let rutasDanos = []
+    try {
+      rutaKm = await subirFoto(fotoKm, 'km')
+      rutasDanos = await Promise.all(fotosDanos.map((f) => subirFoto(f, 'danos')))
+    } catch (e) {
+      setEnviando(false)
+      return setError(e.message)
+    }
     const ubic = conUbicacion ? await obtenerUbicacion() : null
     const { error } = await supabase.rpc('registrar_devolucion', {
+      p_foto_km: rutaKm,
+      p_fotos_incidencia: rutasDanos,
       p_km_final: kmNum,
       p_lat: ubic?.lat ?? null,
       p_lng: ubic?.lng ?? null,
@@ -59,6 +75,7 @@ export default function Devolucion({ desplazamiento: d, onVolver, onHecho }) {
         <span>Kilómetros recorridos (automático)</span>
         <b style={{ fontFamily: 'Space Grotesk', fontSize: 20 }}>{recorridos != null && recorridos >= 0 ? `${km(recorridos)} km` : '—'}</b>
       </div>
+      <FotoInput etiqueta="Foto del cuentakilómetros" ayuda="Que se lean bien los kilómetros." value={fotoKm} onChange={setFotoKm} />
       </div>
 
       <label className="check">
@@ -73,6 +90,7 @@ export default function Devolucion({ desplazamiento: d, onVolver, onHecho }) {
         Incidencias o daños
         <textarea className="campo" rows={3} value={incidencias} onChange={(e) => setIncidencias(e.target.value)} placeholder="Golpes, avisos en el cuadro, multas… (opcional)" />
       </label>
+      <FotoInput etiqueta="Fotos de daños (opcional)" ayuda="Hasta 6 fotos." multiple value={fotosDanos} onChange={setFotosDanos} />
       <label className="etiqueta">
         Observaciones
         <input className="campo" value={observaciones} onChange={(e) => setObservaciones(e.target.value)} placeholder="Opcional" />
