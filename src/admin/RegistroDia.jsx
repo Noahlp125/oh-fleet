@@ -6,7 +6,7 @@ import { fechaLargaISO, hoyISO, horaCorta, sumarDias } from '../lib/fechas'
 import MapaLeaflet from '../components/MapaLeaflet.jsx'
 import { IcoAviso, IcoFlecha } from '../components/Iconos.jsx'
 
-const VACIO = { personas: [], vehiculo_id: '', conductor_id: '', hora_salida: '', hora_vuelta: '', sitios: [], actividad: '', incidencias: '' }
+const VACIO = { personas: [], otras_personas: [], vehiculo_id: '', conductor_id: '', hora_salida: '', hora_vuelta: '', sitios: [], actividad: '', incidencias: '' }
 
 // Sin registro: el equipo fijo del encargado aparece ya puesto
 function formDesde(r, encargadoId, personal = []) {
@@ -16,6 +16,7 @@ function formDesde(r, encargadoId, personal = []) {
   }
   return {
     personas: (r.registro_personas || []).map((p) => p.persona_id),
+    otras_personas: r.otras_personas || [],
     vehiculo_id: r.vehiculo_id || '',
     conductor_id: r.conductor_id || '',
     hora_salida: horaCorta(r.hora_salida),
@@ -247,6 +248,16 @@ export default function RegistroDia({ irA, fechaInicial }) {
                       {id !== sel && <button type="button" className="x" style={{ width: 28, height: 28 }} aria-label={`Quitar a ${nombre(id)}`} onClick={() => quitarPersona(id)}>×</button>}
                     </span>
                   ))}
+                  {form.otras_personas.map((n) => (
+                    <span key={n} className="acomp" style={{ borderRadius: 20, padding: '4px 4px 4px 12px', gap: 4, background: '#FDF0E4' }} title="Escrito a mano, no está en la lista de personal">
+                      {n}
+                      <button type="button" className="x" style={{ width: 28, height: 28 }} aria-label={`Quitar a ${n}`} onClick={() => set('otras_personas', form.otras_personas.filter((x) => x !== n))}>×</button>
+                    </span>
+                  ))}
+                  <button type="button" className="btn btn-suave btn-peq" style={{ height: 40 }} onClick={() => {
+                    const n = (prompt('Nombre de la persona (si no está en la lista):') || '').trim()
+                    if (n && !form.otras_personas.includes(n)) set('otras_personas', [...form.otras_personas, n])
+                  }}>+ Escribir nombre</button>
                   <select className="campo" aria-label="Añadir persona" value="" onChange={(e) => anadirPersona(e.target.value)} style={{ width: 200, height: 40 }}>
                     <option value="">+ Añadir persona</option>
                     {disponibles.some((p) => p.equipo_de === sel) && (

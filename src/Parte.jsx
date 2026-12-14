@@ -4,7 +4,7 @@ import { fechaLargaISO, sumarDias } from './lib/fechas'
 import { IcoCoche, IcoFlecha } from './components/Iconos.jsx'
 
 // Parte del día que rellena el encargado desde su enlace personal (sin usuario ni PIN)
-const VACIO = { personas: [], vehiculo_id: '', conductor_id: '', hora_salida: '', hora_vuelta: '', sitios: [''], actividad: '', incidencias: '' }
+const VACIO = { personas: [], otras_personas: [], vehiculo_id: '', conductor_id: '', hora_salida: '', hora_vuelta: '', sitios: [''], actividad: '', incidencias: '' }
 
 function etiquetaDia(fecha, hoy) {
   if (fecha === hoy) return 'Hoy'
@@ -18,6 +18,7 @@ export default function Parte({ token }) {
   const [fecha, setFecha] = useState(null)
   const [form, setForm] = useState(VACIO)
   const [extra, setExtra] = useState('')
+  const [escrito, setEscrito] = useState('')
   const [error, setError] = useState('')
   const [enviando, setEnviando] = useState(false)
   const [enviado, setEnviado] = useState(false)
@@ -48,6 +49,7 @@ export default function Parte({ token }) {
     if (parte) {
       setForm({
         personas: parte.personas.filter((id) => id !== datos.encargado.id),
+        otras_personas: parte.otras_personas || [],
         vehiculo_id: parte.vehiculo_id || '',
         conductor_id: parte.conductor_id || '',
         hora_salida: parte.hora_salida || '',
@@ -84,10 +86,18 @@ export default function Parte({ token }) {
     })
   }
 
+  function anadirEscrito() {
+    const n = escrito.trim().replace(/\s+/g, ' ')
+    if (!n) return
+    if (!form.otras_personas.some((x) => x.toLowerCase() === n.toLowerCase())) set('otras_personas', [...form.otras_personas, n])
+    setEscrito('')
+  }
+
   async function enviar(e) {
     e.preventDefault()
     setError('')
     const sitios = form.sitios.map((s) => s.trim()).filter(Boolean)
+    if (escrito.trim()) return setError('Pulsa «Añadir» para guardar el nombre que has escrito.')
     if (form.vehiculo_id && !form.conductor_id) return setError('Indica quién conducía.')
     if (!sitios.length) return setError('Pon al menos un sitio donde habéis estado.')
     if (!form.actividad.trim()) return setError('Cuenta brevemente qué habéis hecho.')
@@ -124,20 +134,32 @@ export default function Parte({ token }) {
 
       <fieldset disabled={bloqueado} style={{ border: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div className="seccion-movil">
-          <h2>¿Quién ha ido contigo?</h2>
+          <h2>¿A quién has tenido a cargo hoy?</h2>
+          <p className="ayuda" style={{ margin: 0, fontSize: 13 }}>Marca a quien ha estado contigo. Puedes quitar a alguien de tu equipo o añadir a otra persona.</p>
           {todos.filter((p) => datos.equipo.some((e) => e.id === p.id) || form.personas.includes(p.id)).map((p) => (
             <label key={p.id} className="check" style={{ padding: '10px 14px' }}>
               <input type="checkbox" checked={form.personas.includes(p.id)} onChange={() => alternar(p.id)} />
               <span style={{ fontSize: 15 }}>{p.nombre}</span>
             </label>
           ))}
-          {datos.equipo.length === 0 && form.personas.length === 0 && <p className="ayuda" style={{ margin: 0 }}>Si has ido solo, no marques a nadie.</p>}
+          {form.otras_personas.map((n) => (
+            <div key={n} className="acomp">
+              <span>{n} <span className="ayuda">· escrito a mano</span></span>
+              <button type="button" className="x" aria-label={`Quitar a ${n}`} onClick={() => set('otras_personas', form.otras_personas.filter((x) => x !== n))}>×</button>
+            </div>
+          ))}
           {fuera.length > 0 && (
-            <select className="campo" aria-label="Añadir a otra persona" value={extra} onChange={(e) => { if (e.target.value) alternar(e.target.value); setExtra('') }}>
-              <option value="">+ Añadir a alguien de otro equipo</option>
+            <select className="campo" aria-label="Añadir a otra persona de la lista" value={extra} onChange={(e) => { if (e.target.value) alternar(e.target.value); setExtra('') }}>
+              <option value="">+ Elegir a otra persona de la lista</option>
               {fuera.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
             </select>
           )}
+          <div style={{ display: 'flex', gap: 8 }}>
+            <input className="campo" value={escrito} onChange={(e) => setEscrito(e.target.value)} placeholder="¿No está en la lista? Escribe su nombre" aria-label="Escribir el nombre de otra persona"
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); anadirEscrito() } }} style={{ minWidth: 0 }} />
+            <button type="button" className="btn btn-primario" style={{ height: 50 }} onClick={anadirEscrito} disabled={!escrito.trim()}>Añadir</button>
+          </div>
+          {form.personas.length === 0 && form.otras_personas.length === 0 && <p className="ayuda" style={{ margin: 0 }}>Si has ido solo, no marques a nadie.</p>}
         </div>
 
         <div className="seccion-movil">

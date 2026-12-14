@@ -22,5 +22,6 @@ export function ordenarSitios(r) {
   return [...(r.registro_sitios || [])].sort((a, b) => a.orden - b.orden)
 }
 
-export const equipoTexto = (r) => (r.registro_personas || []).map((p) => p.persona?.nombre).filter(Boolean).join(', ')
+export const equipoTexto = (r) =>
+  [...(r.registro_personas || []).map((p) => p.persona?.nombre), ...(r.otras_personas || [])].filter(Boolean).join(', ')
 export const sitiosTexto = (r) => ordenarSitios(r).map((s) => s.nombre).join(' → ')
